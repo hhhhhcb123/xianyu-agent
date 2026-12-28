@@ -8,5 +8,8 @@ data/xianyu.db
 .tmp_web/
 data/web_watch_state.json
 data/web_mapping.json
+data/web_settings.json
+data/web_scan_state.json
 data/web_watch_state.json.tmp
 data/web_mapping.json.tmp
+data/web_settings.json.tmp

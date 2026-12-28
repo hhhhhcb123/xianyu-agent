@@ -187,8 +187,18 @@ def workbench() -> None:
 
 def web_watch_page() -> None:
     st.markdown("### 🌐 网页监听（Edge）")
-    st.caption("只读 Edge 里当前打开的闲鱼聊天页：联系人 / 商品 / 对方消息 → AI 建议。不会自动发送。"
-               "在 Edge 里切换会话后，这里会自动跟随；未打开的会话读不到。")
+    st.caption("自动轮询 Edge 闲鱼页侧栏里的多个会话：联系人 / 商品 / 对方消息 → AI 建议。"
+               "默认只出建议；开启自动发送后，只对 AI 判定可自动回复的消息在闲鱼网页端点发送。")
+
+    _settings = web_state.load_settings()
+    _auto_on = st.toggle(
+        "🔐 自动发送 AI 建议回复（需人工接管 / 图片 / 未映射商品 不发送）",
+        value=bool(_settings.get("auto_send")), key="web_auto_send_toggle")
+    if bool(_auto_on) != bool(_settings.get("auto_send")):
+        _settings["auto_send"] = bool(_auto_on)
+        web_state.save_settings(_settings)
+    st.caption("自动发送会真实在闲鱼网页端点「发送」：发送前会核对当前聊天联系人、要求输入框为空；"
+               "失败不会自动重试，避免重复发。轮询时页面会自动切换会话，请尽量不要同时在 Edge 里手动聊天。")
 
     @st.fragment(run_every="3s")
     def _live() -> None:
@@ -217,6 +227,16 @@ def web_watch_page() -> None:
         if not alive:
             st.warning("监听心跳超过 30 秒没更新：监听进程可能已停止。可重新双击 tools\\start_web_watch.cmd。")
 
+        scan = web_state.load_scan()
+        if scan:
+            st.caption(f"🔄 多会话轮询：第 {scan.get('index', 0)} / {scan.get('total', 0)} 个"
+                       f" · 第 {scan.get('cycle', 0)} 轮 · {scan.get('updated_at', '')}")
+            scan_names = scan.get("names") or []
+            if scan_names:
+                st.caption("本轮：" + " · ".join(str(x) for x in scan_names[:12]))
+        st.caption("自动发送：" + ("🟢 已开启" if (web_state.load_settings() or {}).get("auto_send")
+                                 else "⚪ 关闭（只出建议）"))
+
         action = state.get("action") or ""
         action_text = state.get("action_text") or ""
         if not state.get("ok"):
@@ -229,6 +249,17 @@ def web_watch_page() -> None:
             st.info(action_text)
         else:
             st.warning(action_text)
+
+        if state.get("pending_send"):
+            st.info("✉️ 正在自动发送给 "
+                    + str((state.get("pending_send") or {}).get("contact") or "") + " …")
+
+        last_send = state.get("last_send") or {}
+        if last_send:
+            if last_send.get("ok"):
+                st.success(f"📨 已自动发送给 {last_send.get('contact', '')} · {last_send.get('at', '')}")
+            else:
+                st.error(f"自动发送失败（{last_send.get('contact', '')}）：{last_send.get('error', '')}")
 
         item = state.get("item") or {}
         if item.get("id"):
@@ -283,19 +314,36 @@ def web_watch_page() -> None:
             st.markdown("**待回复（对方最新、我方尚未回复）**")
             st.code("\n".join(state["pending_texts"]), language=None)
 
-        h = state.get("handled") or {}
+        results = state.get("results") or {}
+        h = results.get(contact) or {}
+        if not h and (state.get("handled") or {}).get("contact") == contact:
+            h = state.get("handled") or {}
         if h:
-            st.markdown("#### 🧠 最近一次 AI 处理结果")
+            st.markdown("#### 🧠 AI 处理结果（本会话）")
             st.caption(f"{h.get('contact', '')} · {h.get('at', '')} · 会话 {h.get('conversation_id', '')}")
             if h.get("needs_human"):
                 st.warning("🙋 需人工接管 · " + str(h.get("handoff_reason") or ""))
+            elif h.get("sent"):
+                st.success("✅ 可自动回复 · 📨 已自动发送")
             else:
                 st.success("✅ 可自动回复")
             st.caption(f"意图 {h.get('intent')} · 置信度 {float(h.get('confidence') or 0):.2f}"
                        f" · 审核 {'通过' if h.get('review_pass') else '未通过/未审核'}"
                        f" · {h.get('latency_s', '—')}s")
             st.code(h.get("reply") or "", language=None)
-            st.caption("这只是 AI 建议：请在闲鱼网页端手动回复。")
+            if h.get("sent"):
+                st.caption("已通过自动发送发到闲鱼网页端。")
+            else:
+                st.caption("这是 AI 建议：可在闲鱼网页端手动回复（或开启上方自动发送）。")
+
+        sends = state.get("sends") or []
+        if sends:
+            with st.expander(f"📨 自动发送记录（最近 {min(len(sends), 10)} 条）"):
+                for s in sends[-10:][::-1]:
+                    flag = "✅" if s.get("ok") else "❌"
+                    st.caption(f"{flag} {s.get('at', '')} · {s.get('contact', '')} · {s.get('error', '') or 'OK'}")
+                    if s.get("reply"):
+                        st.code(s.get("reply") or "", language=None)
 
     _live()
 

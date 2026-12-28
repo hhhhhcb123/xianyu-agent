@@ -288,6 +288,13 @@ def list_suggestions(conversation_id: str | None = None, limit: int = 50):
     return [dict(r) for r in rows]
 
 
+def set_suggestion_status(suggestion_id: int, status: str) -> None:
+    con = connect()
+    con.execute("UPDATE suggestions SET status=? WHERE id=?", (status, int(suggestion_id)))
+    con.commit()
+    con.close()
+
+
 # ---------- 接管记录 ----------
 def add_takeover(conversation_id: str, reason: str) -> int:
     con = connect()

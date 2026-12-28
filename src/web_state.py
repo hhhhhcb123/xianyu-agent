@@ -14,6 +14,10 @@ from .config import DATA_DIR
 STATE_PATH = DATA_DIR / "web_watch_state.json"
 MAPPING_PATH = DATA_DIR / "web_mapping.json"
 MAPPING_EXAMPLE_PATH = DATA_DIR / "web_mapping.example.json"
+SETTINGS_PATH = DATA_DIR / "web_settings.json"
+SCAN_PATH = DATA_DIR / "web_scan_state.json"
+
+DEFAULT_SETTINGS = {"auto_send": False, "max_conversations": 10}
 
 
 def _now() -> str:
@@ -86,6 +90,47 @@ def save_state(state: dict, path: str | Path | None = None) -> None:
     tmp = p.with_suffix(p.suffix + ".tmp")
     tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp, p)
+
+
+def load_settings(path: str | Path | None = None) -> dict:
+    """网页监听设置：auto_send 默认 False（只出建议）。"""
+    p = Path(path) if path else SETTINGS_PATH
+    s = dict(DEFAULT_SETTINGS)
+    if p.exists():
+        try:
+            raw = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                s["auto_send"] = bool(raw.get("auto_send", s["auto_send"]))
+                try:
+                    s["max_conversations"] = max(1, int(raw.get("max_conversations", s["max_conversations"])))
+                except Exception:
+                    pass
+        except Exception:
+            pass
+    return s
+
+
+def save_settings(settings: dict, path: str | Path | None = None) -> None:
+    p = Path(path) if path else SETTINGS_PATH
+    p.parent.mkdir(parents=True, exist_ok=True)
+    clean = {
+        "auto_send": bool(settings.get("auto_send", False)),
+        "max_conversations": max(1, int(settings.get("max_conversations", 10) or 10)),
+    }
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(json.dumps(clean, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def load_scan(path: str | Path | None = None) -> dict:
+    """多会话轮询进度（由 tools/web_watch.ps1 写入）。"""
+    p = Path(path) if path else SCAN_PATH
+    if not p.exists():
+        return {}
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
 
 
 def heartbeat_ts() -> float:
