@@ -191,6 +191,13 @@ def set_conversation_status(conv_id: str, status: str) -> None:
     con.close()
 
 
+def set_conversation_product(conv_id: str, product_id: str) -> None:
+    con = connect()
+    con.execute("UPDATE conversations SET product_id=? WHERE id=?", (product_id, conv_id))
+    con.commit()
+    con.close()
+
+
 def get_or_create_conversation(conv_id: str, buyer_id: str, buyer_name: str, product_id: str):
     con = connect()
     r = con.execute("SELECT * FROM conversations WHERE id=?", (conv_id,)).fetchone()

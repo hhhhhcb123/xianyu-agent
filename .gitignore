@@ -5,3 +5,8 @@ __pycache__/
 data/xianyu.db
 .tmp_dl/
 .tmp_pw/
+.tmp_web/
+data/web_watch_state.json
+data/web_mapping.json
+data/web_watch_state.json.tmp
+data/web_mapping.json.tmp

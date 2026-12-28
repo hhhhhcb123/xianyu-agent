@@ -7,11 +7,12 @@
 from __future__ import annotations
 
 import json
+import time
 
 import pandas as pd
 import streamlit as st
 
-from src import db, followup, metrics
+from src import db, followup, metrics, web_state
 from src.seed import seed as reset_seed
 from src.service import handle_buyer_message
 
@@ -52,15 +53,39 @@ header[data-testid="stHeader"] { background: transparent; }
 )
 
 st.markdown('<div class="wb-title">🐟 闲鱼客服工作台</div>', unsafe_allow_html=True)
-st.markdown('<div class="wb-sub">M4 · 意图 / 上下文 / 图片理解 / 审核 / 人工接管 / 看板</div>',
+st.markdown('<div class="wb-sub">意图 / 上下文 / 图片理解 / 审核 / 人工接管 / 网页监听 / 看板</div>',
             unsafe_allow_html=True)
 
-page = st.sidebar.radio("页面", ["工作台", "数据看板"], key="page")
+page = st.sidebar.radio("页面", ["工作台", "网页监听", "数据看板"], key="page")
 
 if st.sidebar.button("♻️ 重置演示数据"):
     reset_seed(force=True)
     st.session_state["results"] = {}
     st.rerun()
+
+
+def _latest_result_from_db(conv_id: str):
+    """网页监听会话的 AI 结果存在数据库里（suggestions + events），读最近一次。"""
+    sugs = db.list_suggestions(conv_id, limit=1)
+    if not sugs:
+        return None
+    sg = sugs[0]
+    payload = {}
+    evs = db.list_events("turn", conv_id)
+    if evs:
+        try:
+            payload = json.loads(evs[-1].get("payload") or "{}")
+        except Exception:
+            payload = {}
+    return {
+        "intent": sg.get("intent") or "other",
+        "confidence": float(sg.get("confidence") or 0),
+        "reply": sg.get("reply") or "",
+        "context": sg.get("evidence") or "",
+        "review_pass": payload.get("review_pass"),
+        "needs_human": bool(payload.get("needs_human", sg.get("status") == "needs_human")),
+        "handoff_reason": payload.get("handoff_reason") or "",
+    }
 
 
 def workbench() -> None:
@@ -110,6 +135,8 @@ def workbench() -> None:
     with right:
         st.markdown("### 🤖 AI 面板")
         res = st.session_state["results"].get(conv_id)
+        if not res and conv_id.startswith("web-"):
+            res = _latest_result_from_db(conv_id)
         if not res:
             st.info("在下方输入买家消息 → 这里会出现：意图 / 置信度 / 建议回复 / 依据 / 发送或转人工")
         else:
@@ -130,17 +157,24 @@ def workbench() -> None:
             with st.expander("依据 / 上下文"):
                 st.text(res.get("context") or "")
 
-            b1, b2 = st.columns(2)
-            if b1.button("发送该回复", key="send_reply", use_container_width=True):
-                db.add_message(conv_id, "seller", res.get("reply") or "")
-                db.add_event(conv_id, "sent", json.dumps(
-                    {"reply": (res.get("reply") or "")[:300]}, ensure_ascii=False))
-                st.session_state["results"].pop(conv_id, None)
-                st.rerun()
-            if b2.button("转人工", key="to_human", use_container_width=True):
-                db.set_conversation_status(conv_id, "human")
-                st.session_state["results"].pop(conv_id, None)
-                st.rerun()
+            if conv_id.startswith("web-"):
+                st.caption("⚠️ 这是网页监听会话：AI 只给建议；这里的按钮只写本地记录，不会在闲鱼发送。请在闲鱼网页端手动回复。")
+                if st.button("转人工", key="to_human", use_container_width=True):
+                    db.set_conversation_status(conv_id, "human")
+                    st.session_state["results"].pop(conv_id, None)
+                    st.rerun()
+            else:
+                b1, b2 = st.columns(2)
+                if b1.button("发送该回复", key="send_reply", use_container_width=True):
+                    db.add_message(conv_id, "seller", res.get("reply") or "")
+                    db.add_event(conv_id, "sent", json.dumps(
+                        {"reply": (res.get("reply") or "")[:300]}, ensure_ascii=False))
+                    st.session_state["results"].pop(conv_id, None)
+                    st.rerun()
+                if b2.button("转人工", key="to_human", use_container_width=True):
+                    db.set_conversation_status(conv_id, "human")
+                    st.session_state["results"].pop(conv_id, None)
+                    st.rerun()
 
     q = st.chat_input("模拟买家消息，例如：这个多少钱？")
     if q:
@@ -149,6 +183,121 @@ def workbench() -> None:
                                        image_description=(img_desc.strip() or None))
         st.session_state["results"][conv_id] = res
         st.rerun()
+
+
+def web_watch_page() -> None:
+    st.markdown("### 🌐 网页监听（Edge）")
+    st.caption("只读 Edge 里当前打开的闲鱼聊天页：联系人 / 商品 / 对方消息 → AI 建议。不会自动发送。"
+               "在 Edge 里切换会话后，这里会自动跟随；未打开的会话读不到。")
+
+    @st.fragment(run_every="3s")
+    def _live() -> None:
+        state = web_state.load_state()
+        if not state:
+            st.info("还没有监听数据。请双击项目里的 `tools\\start_web_watch.cmd` 启动监听"
+                    "（保持 Edge 打开闲鱼聊天页）。")
+            return
+
+        heartbeat = state.get("heartbeat") or 0
+        age = max(0.0, time.time() - float(heartbeat)) if heartbeat else 9999.0
+        alive = age < 30
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("监听状态", "🟢 运行中" if alive else "⚪ 未运行")
+        c2.metric("当前联系人", state.get("contact") or "—")
+        c3.metric("待处理消息", str(len(state.get("pending_texts") or [])))
+        mapped = state.get("product_id") or ""
+        c4.metric("对应商品", mapped if mapped else "未映射")
+        if mapped:
+            pprod = db.get_product(mapped) or {}
+            if pprod:
+                c4.caption(f"{pprod.get('title', '')} · ¥{pprod.get('price', 0):g}")
+
+        win_title = (state.get("window") or {}).get("title", "")[:70]
+        st.caption(f"心跳：{state.get('updated_at') or '—'}（{int(age)} 秒前） · 窗口：{win_title}")
+        if not alive:
+            st.warning("监听心跳超过 30 秒没更新：监听进程可能已停止。可重新双击 tools\\start_web_watch.cmd。")
+
+        action = state.get("action") or ""
+        action_text = state.get("action_text") or ""
+        if not state.get("ok"):
+            st.error(state.get("error") or "监听出错")
+        elif action == "unmapped":
+            st.warning(action_text)
+        elif action == "processed":
+            st.success(action_text)
+        elif action in ("waiting", "processed_before", "skipped_notice"):
+            st.info(action_text)
+        else:
+            st.warning(action_text)
+
+        item = state.get("item") or {}
+        if item.get("id"):
+            st.caption(f"页面商品：item_id = {item.get('id')} · {item.get('price_text', '')}")
+
+        contact = state.get("contact") or ""
+        if contact:
+            mapping = web_state.load_mapping()
+            products = db.list_products()
+            opts = [""] + [pp["id"] for pp in products]
+            cur = (mapping.get("by_contact") or {}).get(contact) or ""
+            if cur not in opts:
+                cur = ""
+            sel = st.selectbox(
+                f"商品映射：把「{contact}」对应到知识库商品（保存后监听器下一轮按它重试）",
+                opts, index=opts.index(cur),
+                format_func=lambda v: ("未映射（不调用 AI）" if not v
+                                       else f"{v} · {(db.get_product(v) or {}).get('title', '')}"),
+                key=f"mapsel-{contact}",
+            )
+            if st.button("保存映射", key=f"mapsave-{contact}"):
+                mapping.setdefault("by_contact", {})
+                if sel:
+                    mapping["by_contact"][contact] = sel
+                else:
+                    mapping["by_contact"].pop(contact, None)
+                web_state.save_mapping(mapping)
+                st.success("已保存：下一轮监听会自动重试。")
+
+        msgs = state.get("messages") or []
+        with st.container(border=True):
+            st.markdown("**读取到的消息**（🧑 对方 / 🐟 我方 / 灰色是系统提示）")
+            shown = 0
+            for m in msgs[-10:]:
+                txt = (m.get("text") or "").strip()
+                if not txt:
+                    continue
+                shown += 1
+                sp = m.get("speaker")
+                if sp == "other":
+                    with st.chat_message("user", avatar="🧑"):
+                        st.markdown(txt)
+                elif sp == "self":
+                    with st.chat_message("assistant", avatar="🐟"):
+                        st.markdown(txt)
+                else:
+                    st.caption("系统：" + txt[:160])
+            if not shown:
+                st.caption("（当前会话没有读到文字消息）")
+
+        if state.get("pending_texts"):
+            st.markdown("**待回复（对方最新、我方尚未回复）**")
+            st.code("\n".join(state["pending_texts"]), language=None)
+
+        h = state.get("handled") or {}
+        if h:
+            st.markdown("#### 🧠 最近一次 AI 处理结果")
+            st.caption(f"{h.get('contact', '')} · {h.get('at', '')} · 会话 {h.get('conversation_id', '')}")
+            if h.get("needs_human"):
+                st.warning("🙋 需人工接管 · " + str(h.get("handoff_reason") or ""))
+            else:
+                st.success("✅ 可自动回复")
+            st.caption(f"意图 {h.get('intent')} · 置信度 {float(h.get('confidence') or 0):.2f}"
+                       f" · 审核 {'通过' if h.get('review_pass') else '未通过/未审核'}"
+                       f" · {h.get('latency_s', '—')}s")
+            st.code(h.get("reply") or "", language=None)
+            st.caption("这只是 AI 建议：请在闲鱼网页端手动回复。")
+
+    _live()
 
 
 def dashboard() -> None:
@@ -219,5 +368,7 @@ def dashboard() -> None:
 
 if page == "工作台":
     workbench()
+elif page == "网页监听":
+    web_watch_page()
 else:
     dashboard()

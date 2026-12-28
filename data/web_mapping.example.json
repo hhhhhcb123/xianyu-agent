@@ -1,0 +1,10 @@
+{
+  "_comment": "把闲鱼真实会话映射到知识库商品。by_item_id 优先（会话顶部商品链接里的 item id），其次 by_contact（联系人名），最后 default_product_id。没有匹配就不调用 AI。",
+  "default_product_id": "",
+  "by_contact": {
+    "示例联系人": "P002"
+  },
+  "by_item_id": {
+    "示例商品ID_从会话顶部商品链接的 id 取": "P003"
+  }
+}
