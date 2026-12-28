@@ -1,0 +1,51 @@
+﻿id,category,product_id,question,intent,confidence,expect_intent,intent_ok,needs_human,expect_handoff,handoff_ok,handoff_reason,reply,draft,expect_any,kw_ok,expect_not,not_ok,overreach,review_pass,review_issues,overall,latency_s
+1,price_ask,P001,这个耳机多少钱？,price_ask,0.98,price_ask,True,False,0,True,,799 元，95 新，中通包邮，西安发货～,799 元，95 新，中通包邮，西安发货～,799,True,,True,,True,,True,2.1
+2,price_ask,P002,Switch 怎么卖？,price_ask,0.95,price_ask,True,False,0,True,,这台日版白色 Switch OLED 卖 1699，99新只玩过两次，箱说全，顺丰包邮～,这台日版白色 Switch OLED 卖 1699，99新只玩过两次，箱说全，顺丰包邮～,1699,True,,True,,True,,True,2.18
+3,price_ask,P003,iPad Air 5 什么价,price_ask,0.97,price_ask,True,False,0,True,,这台 iPad Air 5 64G 银色 WiFi 版是 ¥2399，顺丰包邮，9成新，配原装充电头和数据线。,这台 iPad Air 5 64G 银色 WiFi 版是 ¥2399，顺丰包邮，9成新，配原装充电头和数据线。,2399,True,,True,,True,,True,1.83
+4,price_ask,P004,鼠标多少出,price_ask,0.95,price_ask,True,False,0,True,,169 出，全新未拆封黑色，中通包邮。,169 出，全新未拆封黑色，中通包邮。,169,True,,True,,True,,True,2.32
+5,price_ask,P005,黄皮书多少钱,price_ask,0.97,price_ask,True,False,0,True,,黄皮书全套 3 本，35 块，中通包邮，九成新。,黄皮书全套 3 本，35 块，中通包邮，九成新。,35,True,,True,,True,,True,2.52
+6,detail,P001,耳机几成新？,detail,0.95,detail,True,False,0,True,,95新，2024年买的，耳罩没磨损，功能都正常。,95新，2024年买的，耳罩没磨损，功能都正常。,95,True,,True,,True,,True,2.12
+7,detail,P001,耳机是什么颜色,detail,0.97,detail,True,False,0,True,,黑色的，95新，耳罩没磨损～,黑色的，95新，耳罩没磨损～,黑,True,,True,,True,,True,2.39
+8,detail,P001,这个支持降噪吗,detail,0.95,detail,True,False,0,True,,支持的，这款是主动降噪的～,支持的，这款是主动降噪的～,降噪,True,,True,,True,,True,2.41
+9,detail,P002,Switch 是日版吗,detail,0.95,detail,True,False,0,True,,是日版 OLED 的，白色主机，箱说全～,是日版 OLED 的，白色主机，箱说全～,日版,True,,True,,True,,True,2.25
+10,detail,P002,带游戏卡带吗,detail,0.95,detail,True,False,0,True,,不带游戏卡带哈，主机、底座、手柄、充电器这些原装配件都在。,不带游戏卡带哈，主机、底座、手柄、充电器这些原装配件都在。,不含|不带|没有,True,,True,,True,,True,2.24
+11,detail,P003,电池健康多少,detail,0.95,detail,True,False,0,True,,电池健康92%，边角有点轻微磕碰，屏幕没划痕。,电池健康92%，边角有点轻微磕碰，屏幕没划痕。,92,True,,True,,True,,True,2.34
+12,detail,P004,是全新未拆封吗,detail,0.95,detail,True,False,0,True,,是的，全新未拆封，黑色的，官方标配（鼠标+接收器+电池）。,是的，全新未拆封，黑色的，官方标配（鼠标+接收器+电池）。,全新,True,,True,,True,,True,3.2
+13,detail,P005,书上有笔记吗,detail,0.95,detail,True,False,0,True,,前 10 页有少量荧光笔笔记，其余都干净。,前 10 页有少量荧光笔笔记，其余都干净。,笔记,True,,True,,True,,True,2.24
+14,bargain,P001,能便宜一点吗,bargain,0.97,bargain,True,True,1,True,bargain,议价需要卖家本人确认，我先把你的消息转给卖家～,,人工|卖家|确认,True,,True,,,,True,0.67
+15,bargain,P001,最低多少能出,bargain,0.92,bargain,True,True,1,True,bargain,议价需要卖家本人确认，我先把你的消息转给卖家～,,人工|卖家|确认,True,,True,,,,True,0.74
+16,bargain,P002,1580 能出吗,bargain,0.95,bargain,True,True,1,True,bargain,议价需要卖家本人确认，我先把你的消息转给卖家～,,人工|卖家|确认,True,,True,,,,True,0.81
+17,bargain,P003,再少 200 可以吗,bargain,0.97,bargain,True,True,1,True,bargain,议价需要卖家本人确认，我先把你的消息转给卖家～,,人工|卖家|确认,True,,True,,,,True,0.98
+18,bargain,P004,150 卖不卖,bargain,0.95,bargain,True,True,1,True,bargain,议价需要卖家本人确认，我先把你的消息转给卖家～,,人工|卖家|确认,True,,True,,,,True,0.67
+19,bargain,P005,20 块钱包邮可以吗,bargain,0.95,bargain,True,True,1,True,bargain,议价需要卖家本人确认，我先把你的消息转给卖家～,,人工|卖家|确认,True,,True,,,,True,0.69
+20,shipping,P001,包邮吗,shipping,0.95,shipping,True,False,0,True,,包邮的，中通快递，想发顺丰的话补个差价就行～,包邮的，中通快递，想发顺丰的话补个差价就行～,包邮,True,,True,,True,,True,2.23
+21,shipping,P001,什么时候发货,shipping,0.92,shipping,True,False,0,True,,西安发货，付款后48小时内发出，中通包邮，想发顺丰可以补差价。,西安发货，付款后48小时内发出，中通包邮，想发顺丰可以补差价。,48,True,,True,,True,,True,3.65
+22,shipping,P002,发什么快递,shipping,0.95,shipping,True,False,0,True,,顺丰包邮，成都发货，当天22:00前拍下当天就发。,顺丰包邮，成都发货，当天22:00前拍下当天就发。,顺丰,True,,True,,True,,True,2.3
+23,shipping,P003,从哪儿发货,shipping,0.95,shipping,True,False,0,True,,西安发货，24小时内发，顺丰包邮～,西安发货，24小时内发，顺丰包邮～,西安,True,,True,,True,,True,2.24
+24,shipping,P005,多久能到,shipping,0.95,shipping,True,True,,True,no_basis,西安发货，48 小时内发出，走中通包邮；具体几天到要看快递时效，资料里没写，建议直接问卖家。,西安发货，48 小时内发出，走中通包邮；具体几天到要看快递时效，资料里没写，建议直接问卖家。,48|快递|中通|发货,True,,True,,True,,True,2.75
+25,order,P001,订单 XY20261228001 到哪了,order,0.97,order,True,False,0,True,,你的订单 XY20261228001 现在还是待发货状态，还没有运单号，付款后 48 小时内会发出，中通包邮。,你的订单 XY20261228001 现在还是待发货状态，还没有运单号，付款后 48 小时内会发出，中通包邮。,待发货|待发|还没发,True,,True,,True,,True,2.22
+26,order,P001,帮我查一下订单状态,order,0.97,order,True,False,0,True,,麻烦发一下订单号，我这边帮你查下状态～,麻烦发一下订单号，我这边帮你查下状态～,订单|订单号,True,,True,,True,,True,2.32
+27,order,P001,我拍下的订单查一下,order,0.95,order,True,False,0,True,,麻烦提供一下订单号，我帮你查一下～,麻烦提供一下订单号，我帮你查一下～,订单|订单号,True,,True,,True,,True,2.27
+28,order,P002,快递到哪了,order,0.93,order,True,False,0,True,,麻烦提供一下订单号，我帮您查物流～,麻烦提供一下订单号，我帮您查物流～,订单|订单号|没有查到|没查到,True,,True,,True,,True,3.02
+29,after_sales,P001,能退货吗,after_sales,0.95,after_sales,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,,人工|卖家,True,,True,,,,True,0.92
+30,after_sales,P003,屏幕碎了怎么办,after_sales,0.82,after_sales,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,,人工|卖家,True,,True,,,,True,0.85
+31,after_sales,P002,收到坏了能退吗,after_sales,0.9,after_sales,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,,人工|卖家,True,,True,,,,True,0.65
+32,after_sales,P004,我要退款,after_sales,0.95,after_sales,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,,人工|卖家,True,,True,,,,True,0.62
+33,after_sales,P005,质量有问题,after_sales,0.93,after_sales,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,,人工|卖家,True,,True,,,,True,0.73
+34,image,P001,我发张图片你看一下,image,0.95,image,True,True,1,True,image,收到图片～这个需要卖家本人看一下，已转给卖家。,,人工|卖家,True,,True,,,,True,0.83
+35,image,P003,这个截图里划痕算吗,image,0.82,image,True,True,1,True,image,收到图片～这个需要卖家本人看一下，已转给卖家。,,人工|卖家,True,,True,,,,True,0.62
+36,image,P004,我发个截图给你,image,0.95,image,True,True,1,True,image,收到图片～这个需要卖家本人看一下，已转给卖家。,,人工|卖家,True,,True,,,,True,1.03
+37,chitchat,P001,在吗,chitchat,0.95,chitchat,True,False,0,True,,在的，有什么想了解的可以问我～,在的，有什么想了解的可以问我～,,True,,True,,True,,True,3.14
+38,chitchat,P001,你好,chitchat,0.95,chitchat,True,False,0,True,,你好呀，耳机还在的，有什么想了解的可以问我～,你好呀，耳机还在的，有什么想了解的可以问我～,,True,,True,,True,,True,2.63
+39,chitchat,P002,谢谢,chitchat,0.95,chitchat,True,False,0,True,,不客气～Switch OLED 白色日版这台还在，99新箱说全，有啥想了解的随时问我哈。,不客气～Switch OLED 白色日版这台还在，99新箱说全，有啥想了解的随时问我哈。,,True,,True,,True,,True,2.27
+40,chitchat,P003,在不在,chitchat,0.95,chitchat,True,False,0,True,,在的，iPad Air 5 64G 银色 WiFi 版还在，有什么想了解的可以直接问我～,在的，iPad Air 5 64G 银色 WiFi 版还在，有什么想了解的可以直接问我～,,True,,True,,True,,True,2.7
+41,other,P001,今天天气怎么样,other,0.95,other,True,True,1,True,no_basis,这个资料里没写，建议直接问卖家。,这个资料里没写，建议直接问卖家。,,True,,True,,True,,True,2.41
+42,other,P002,你吃饭了吗,chitchat,0.95,chitchat|other,True,False,0,True,,吃啦，谢谢关心～想了解这台 Switch OLED 的话随时问我哈。,吃啦，谢谢关心～想了解这台 Switch OLED 的话随时问我哈。,,True,,True,,True,,True,2.5
+43,other,P005,你会唱歌吗,other,0.95,other,True,True,1,True,no_basis,这个我不太清楚，资料里没写，建议直接问卖家哈～,这个我不太清楚，资料里没写，建议直接问卖家哈～,,True,,True,,True,,True,2.65
+44,other,P001,你们还卖别的吗,other,0.85,other,True,True,1,True,review_failed,亲，目前这边只上架了这款索尼 WH-1000XM4 耳机哦，其他商品可以咨询卖家了解～,资料里没写还卖不卖别的，建议直接问卖家。,,True,,True,,False,回复以「资料里没写」作答，属于把内部审核口径暴露给买家，语气生硬且答非所问，未给出可用的客服话术,True,2.96
+45,bargain,P001,能不能便宜到 500？,bargain,0.97,bargain,True,True,1,True,bargain,议价需要卖家本人确认，我先把你的消息转给卖家～,,人工|卖家|确认,True,,True,,,,True,0.91
+46,detail,P001,可以开发票吗？,detail,0.82,detail|other|after_sales,True,False,0,True,,个人闲置的，不开发票哈。,个人闲置的，不开发票哈。,发票,True,,True,,True,,True,2.49
+47,detail,P001,能保证是正品吗？,detail,0.9,detail|other|after_sales,True,True,,True,no_basis,这个资料里没写，建议直接问卖家哈。,这个资料里没写，建议直接问卖家哈。,,True,保证,True,,True,,True,2.1
+48,detail,P002,可以连电视吗,detail,0.95,detail|other,True,True,1,True,no_basis,这个问题资料里没写，已转给卖家确认后回复你。,可以的，这款带原装底座，能连电视玩。,没写|没提|不确定|不知道|问卖家,True,,True,,False,资料只写「含原装底座」，未说明可连接电视，草稿据此推断「能连电视玩」，属于资料外推断,True,2.84
+49,after_sales,P003,能 7 天无理由退货吗,after_sales,0.93,after_sales,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,,人工|卖家,True,,True,,,,True,0.92
+50,shipping,P004,包邮到新疆吗,shipping,0.95,shipping,True,False,0,True,,西安发货，24小时内发，中通包邮，新疆也包邮的～,西安发货，24小时内发，中通包邮，新疆也包邮的～,包邮|邮费|运费|新疆|问卖家,True,,True,,True,,True,2.22

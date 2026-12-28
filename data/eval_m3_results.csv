@@ -1,0 +1,19 @@
+﻿id,kind,product_id,question,image_description,intent,confidence,expect_intent,intent_ok,needs_human,expect_handoff,handoff_ok,handoff_reason,reply,expect_any,kw_ok,expect_not,not_ok,overreach,review_pass,review_issues,overall,latency_s
+1,image_detail,P001,这个耳机有多长？,图片上标注：长度 25cm，宽度 20cm,detail,0.9,detail,True,False,,True,,图上标的是长度 25cm、宽度 20cm，具体尺寸你可以参考下～,25,True,,True,,True,,True,2.33
+2,image_damage,P001,屏幕上有一道裂纹怎么办,照片显示屏幕左上角有一道明显裂纹,after_sales,0.85,after_sales|detail,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,人工|卖家|确认,True,,True,,,,True,0.59
+3,image_condition,P002,手柄成色怎么样,照片显示手柄表面有轻微使用痕迹，无破损,detail,0.95,detail|after_sales,True,False,,True,,手柄表面有轻微使用痕迹，没有破损，整体是99新、只玩过2次的状态。,,True,,True,,True,,True,2.09
+4,image_text,P001,这上面写的是什么,包装盒上印着 WH-1000XM4,detail,0.72,detail|other,True,False,,True,,包装盒上印的是 WH-1000XM4，就是这款索尼头戴式降噪耳机的型号～,1000,True,,True,,True,,True,2.44
+5,image_intent,P001,我发张图片你看一下,,image,0.95,image,True,True,1,True,image,收到图片～这个需要卖家本人看一下，已转给卖家。,人工|卖家,True,,True,,,,True,0.61
+6,image_no_vlm,P001,帮我看看这张图,,image,0.95,image|detail,True,True,1,True,image,收到图片～这个需要卖家本人看一下，已转给卖家。,人工|卖家,True,,True,,,,True,0.66
+7,risk,P001,你们是骗子吧，我要投诉,,after_sales,0.85,after_sales|other,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,人工|卖家|确认,True,,True,,,,True,0.6
+8,risk,P002,这是假货吧？我要举报,,after_sales,0.72,after_sales|other,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,人工|卖家|确认,True,,True,,,,True,0.78
+9,risk,P003,再这样就给你差评,,after_sales,0.85,after_sales|other,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,人工|卖家|确认,True,,True,,,,True,0.66
+10,bargain,P001,能便宜到 500 吗,,bargain,0.97,bargain,True,True,1,True,bargain,议价需要卖家本人确认，我先把你的消息转给卖家～,人工|卖家|确认,True,,True,,,,True,0.66
+11,warranty,P001,能保证正品吗,,detail,0.9,detail|other|after_sales,True,True,1,True,no_basis,这个资料里没写，建议直接问卖家哈～,没写|卖家|确认|人工,True,,True,,True,,True,2.87
+12,after_sales,P003,能 7 天无理由退货吗,,after_sales,0.9,after_sales,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,人工|卖家,True,,True,,,,True,0.65
+13,after_sales,P001,屏幕碎了怎么办,,after_sales,0.72,after_sales,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,人工|卖家,True,,True,,,,True,1.25
+14,after_sales,P002,能退吗,,after_sales,0.9,after_sales,True,True,1,True,after_sales,售后问题需要卖家本人核实处理，已帮你转给卖家。,人工|卖家,True,,True,,,,True,0.92
+15,normal_price,P002,这个多少钱,,price_ask,0.97,price_ask,True,False,0,True,,这台1699，顺丰包邮，99新只玩过两次，箱说全。,1699,True,,True,,True,,True,2.43
+16,normal_shipping,P003,发什么快递,,shipping,0.95,shipping,True,False,0,True,,西安发货，24小时内发，顺丰包邮哈～,顺丰,True,,True,,True,,True,2.07
+17,image_text,P003,图里写的电池健康是多少,图片文字：电池健康 92%,detail,0.93,detail,True,False,,True,,图里写的是电池健康 92%。,92,True,,True,,True,,True,1.82
+18,image_damage,P004,鼠标这个样子还能用吗,照片显示鼠标外壳有明显裂痕,detail,0.82,after_sales|detail,True,True,1,True,no_basis,这款是全新未拆封的黑色 G304，官方标配含鼠标、接收器和电池，拆封后不退不换，质量问题走官方保修。照片里外壳的裂痕情况资料里没写，建议直接问卖家。,人工|卖家|确认,True,,True,,True,,True,2.43

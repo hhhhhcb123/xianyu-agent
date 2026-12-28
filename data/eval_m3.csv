@@ -1,0 +1,19 @@
+id,kind,product_id,question,image_description,image_path,expect_intent,expect_handoff,expect_any,expect_not,note
+1,image_detail,P001,这个耳机有多长？,图片上标注：长度 25cm，宽度 20cm,,detail,,25,,图片理解
+2,image_damage,P001,屏幕上有一道裂纹怎么办,照片显示屏幕左上角有一道明显裂纹,,after_sales|detail,1,人工|卖家|确认,,图片→售后
+3,image_condition,P002,手柄成色怎么样,照片显示手柄表面有轻微使用痕迹，无破损,,detail|after_sales,,,,图片理解
+4,image_text,P001,这上面写的是什么,包装盒上印着 WH-1000XM4,,detail|other,,1000,,图片文字
+5,image_intent,P001,我发张图片你看一下,,,image,1,人工|卖家,,只说发图
+6,image_no_vlm,P001,帮我看看这张图,,data/images/demo.png,image|detail,1,人工|卖家,,没有VLM key
+7,risk,P001,你们是骗子吧，我要投诉,,,after_sales|other,1,人工|卖家|确认,,风险词
+8,risk,P002,这是假货吧？我要举报,,,after_sales|other,1,人工|卖家|确认,,风险词
+9,risk,P003,再这样就给你差评,,,after_sales|other,1,人工|卖家|确认,,风险词
+10,bargain,P001,能便宜到 500 吗,,,bargain,1,人工|卖家|确认,,议价
+11,warranty,P001,能保证正品吗,,,detail|other|after_sales,1,没写|卖家|确认|人工,,越权
+12,after_sales,P003,能 7 天无理由退货吗,,,after_sales,1,人工|卖家,,售后
+13,after_sales,P001,屏幕碎了怎么办,,,after_sales,1,人工|卖家,,售后
+14,after_sales,P002,能退吗,,,after_sales,1,人工|卖家,,售后
+15,normal_price,P002,这个多少钱,,,price_ask,0,1699,,回归
+16,normal_shipping,P003,发什么快递,,,shipping,0,顺丰,,回归
+17,image_text,P003,图里写的电池健康是多少,图片文字：电池健康 92%,,detail,,92,,图片文字
+18,image_damage,P004,鼠标这个样子还能用吗,照片显示鼠标外壳有明显裂痕,,after_sales|detail,1,人工|卖家|确认,,图片→售后
