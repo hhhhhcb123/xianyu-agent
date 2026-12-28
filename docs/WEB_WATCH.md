@@ -114,7 +114,7 @@ Edge「聊天_闲鱼」标签页（已登录）
 | `tools/web_watch.ps1` | 多会话轮询 / 发送主循环（默认 multi，`-Single` 单会话） |
 | `tools/start_web_watch.cmd` | 双击启动上面的循环（UTF-8 代码页） |
 | `data/web_mapping.example.json` | 映射模板 |
-| `app.py` → `web_watch_page()` | 「网页监听」页：自动发送开关（是否开启）、轮询进度、状态、联系人、映射、最近 10 条消息、待回复、AI 结果、发送记录；`@st.fragment(run_every="3s")` 自动刷新 |
+| `app.py` → `web_watch_page()` | 「网页监听」页：自动发送开关、**独立的商品映射编辑区（会话 → 商品，不跟随轮询刷新）**、轮询进度、状态、联系人、最近 10 条消息、待回复、AI 结果、发送记录；实时部分用 `@st.fragment(run_every="3s")` 自动刷新 |
 
 运行期文件（都在 `.gitignore` 中，不会上传）：
 
@@ -130,7 +130,7 @@ Edge「聊天_闲鱼」标签页（已登录）
 1. Edge 打开并登录 https://www.goofish.com/im ，**把左侧会话侧栏滚到最上面**，保持标签页打开、窗口不要最小化
 2. 双击 `tools\start_web_watch.cmd`（或普通 PowerShell：`powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\web_watch.ps1`）
 3. Streamlit（`http://localhost:8501`）侧栏 → **网页监听**
-4. 首次使用：在「商品映射」里为当前联系人选择知识库商品 → 保存映射；监听器下一轮会重试并出 AI 建议
+4. 首次使用：在「🗂️ 商品映射」区域选择「会话（联系人）→ 知识库商品」→ 保存映射；监听器下一轮会重试并出 AI 建议（该编辑区独立于自动刷新，不会因轮询切换联系人而跳动）
 5. 需要自动发送时，打开页面上方「自动发送 AI 建议回复」开关（默认关闭）
 
 命令行也可单独测一次读取：

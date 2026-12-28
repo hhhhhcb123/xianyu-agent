@@ -200,6 +200,44 @@ def web_watch_page() -> None:
     st.caption("自动发送会真实在闲鱼网页端点「发送」：发送前会核对当前聊天联系人、要求输入框为空；"
                "失败不会自动重试，避免重复发。轮询时页面会自动切换会话，请尽量不要同时在 Edge 里手动聊天。")
 
+    # 商品映射放在 fragment 外面：多会话轮询时「当前联系人」每 2 秒换一次，
+    # 若跟随联系人自动刷新，用户根本来不及选商品。这里改成固定选择「会话 → 商品」。
+    _mapping = web_state.load_mapping()
+    _scan0 = web_state.load_scan()
+    _state0 = web_state.load_state()
+    _contacts: list[str] = []
+    for _c in ([_state0.get("contact")] + list(_scan0.get("names") or [])
+               + list((_mapping.get("by_contact") or {}).keys())):
+        _c = str(_c or "").strip()
+        if _c and _c not in _contacts and _c != "通知消息":
+            _contacts.append(_c)
+    if _contacts:
+        with st.expander("🗂️ 商品映射（选择会话 → 对应知识库商品；首次使用先在这里设置）", expanded=True):
+            _cur_contact = str(_state0.get("contact") or "")
+            _idx = _contacts.index(_cur_contact) if _cur_contact in _contacts else 0
+            _map_contact = st.selectbox("会话（联系人）", _contacts, index=_idx,
+                                        key="map_contact_sel")
+            _map_products = db.list_products()
+            _map_opts = [""] + [pp["id"] for pp in _map_products]
+            _map_cur = (_mapping.get("by_contact") or {}).get(_map_contact) or ""
+            if _map_cur not in _map_opts:
+                _map_cur = ""
+            _map_sel = st.selectbox(
+                f"「{_map_contact}」对应的知识库商品",
+                _map_opts, index=_map_opts.index(_map_cur),
+                format_func=lambda v: ("未映射（不调用 AI）" if not v
+                                       else f"{v} · {(db.get_product(v) or {}).get('title', '')}"),
+                key=f"map_product_sel_{_map_contact}",
+            )
+            if st.button("保存映射", key=f"map_save_{_map_contact}"):
+                _mapping.setdefault("by_contact", {})
+                if _map_sel:
+                    _mapping["by_contact"][_map_contact] = _map_sel
+                else:
+                    _mapping["by_contact"].pop(_map_contact, None)
+                web_state.save_mapping(_mapping)
+                st.success("已保存：下一轮监听会按新映射处理。")
+
     @st.fragment(run_every="3s")
     def _live() -> None:
         state = web_state.load_state()
@@ -266,28 +304,6 @@ def web_watch_page() -> None:
             st.caption(f"页面商品：item_id = {item.get('id')} · {item.get('price_text', '')}")
 
         contact = state.get("contact") or ""
-        if contact:
-            mapping = web_state.load_mapping()
-            products = db.list_products()
-            opts = [""] + [pp["id"] for pp in products]
-            cur = (mapping.get("by_contact") or {}).get(contact) or ""
-            if cur not in opts:
-                cur = ""
-            sel = st.selectbox(
-                f"商品映射：把「{contact}」对应到知识库商品（保存后监听器下一轮按它重试）",
-                opts, index=opts.index(cur),
-                format_func=lambda v: ("未映射（不调用 AI）" if not v
-                                       else f"{v} · {(db.get_product(v) or {}).get('title', '')}"),
-                key=f"mapsel-{contact}",
-            )
-            if st.button("保存映射", key=f"mapsave-{contact}"):
-                mapping.setdefault("by_contact", {})
-                if sel:
-                    mapping["by_contact"][contact] = sel
-                else:
-                    mapping["by_contact"].pop(contact, None)
-                web_state.save_mapping(mapping)
-                st.success("已保存：下一轮监听会自动重试。")
 
         msgs = state.get("messages") or []
         with st.container(border=True):
