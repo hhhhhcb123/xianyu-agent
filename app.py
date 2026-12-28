@@ -20,11 +20,32 @@ st.set_page_config(page_title="闲鱼客服工作台 · Agent", page_icon="🐟"
 st.markdown(
     """
 <style>
+/* ===== 闲鱼黄主题 ===== */
+.stApp {
+  background:
+    radial-gradient(900px 500px at 8% -12%, rgba(255,214,0,.34), transparent 60%),
+    radial-gradient(760px 460px at 100% 0%, rgba(255,235,150,.55), transparent 60%),
+    #FFFBEE;
+}
+header[data-testid="stHeader"] { background: transparent; }
 .block-container { padding-top: 3.2rem; }
-.wb-title { font-size: 26px; font-weight: 800; }
-.wb-sub { color: #94A3B8; font-size: 13px; margin-bottom: 8px; }
+.wb-title { font-size: 28px; font-weight: 800; color: #1F2328; }
+.wb-sub { color: #8A7A46; font-size: 13px; margin-bottom: 8px; }
 .wb-chip { display:inline-block; padding:2px 10px; border-radius:999px;
-           background:#FFD84D; color:#1F2937; font-weight:700; font-size:12px; }
+           background:#FFDA44; color:#1F2937; font-weight:700; font-size:12px; }
+[data-testid="stSidebar"] {
+  background: linear-gradient(180deg, #FFFBEA 0%, #FFF3BF 100%);
+  border-right: 1px solid rgba(230,180,0,.28);
+}
+.stButton > button, .stDownloadButton > button {
+  border-radius: 10px;
+  border: 1px solid rgba(230,180,0,.5);
+}
+[data-testid="stChatMessage"] {
+  border-radius: 14px;
+  background: #FFFDF2;
+  border: 1px solid rgba(230,180,0,.20);
+}
 </style>
 """,
     unsafe_allow_html=True,
