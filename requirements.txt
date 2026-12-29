@@ -1,1 +1,5 @@
+# Web 工作台运行依赖（本地 / Streamlit Community Cloud）
+streamlit>=1.42
+pandas>=2.0
+langgraph>=0.2
 requests>=2.31

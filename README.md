@@ -2,7 +2,7 @@
 
 > 给闲鱼个人卖家的 AI 客服助理：听得懂连续追问、认得出图片、记得住上下文、该转人工时转人工。
 
-PRD：[docs/PRD.md](docs/PRD.md)（v0.1） · 验收报告：[docs/M5_REPORT.md](docs/M5_REPORT.md) · 网页监听：[docs/WEB_WATCH.md](docs/WEB_WATCH.md)
+PRD：[docs/PRD.md](docs/PRD.md)（v0.1） · 验收报告：[docs/M5_REPORT.md](docs/M5_REPORT.md) · 网页监听：[docs/WEB_WATCH.md](docs/WEB_WATCH.md) · 在线部署：[docs/DEPLOY_STREAMLIT.md](docs/DEPLOY_STREAMLIT.md)
 
 ---
 
@@ -123,6 +123,15 @@ cd xianyu-agent
 - 忘记密码 / 想换账号：删除 `data/auth.json`，刷新页面后重新设置（当前是单管理员账号）
 - 这是本地单账号登录门禁；如果要公网多人使用，还需要 HTTPS、反向代理限流或多账号 / SSO（如 Streamlit OIDC）
 
+## 在线演示部署（Streamlit Community Cloud）
+
+详细步骤见 [docs/DEPLOY_STREAMLIT.md](docs/DEPLOY_STREAMLIT.md)。要点：
+
+- 仓库：`hhhhhcb123/xianyu-agent`，Branch `main`，Main file `app.py`
+- 在 Streamlit Cloud 的 Secrets 里配置 `DEEPSEEK_API_KEY`，以及登录账号 `APP_USERNAME` + `APP_PASSWORD`
+- 首次启动会自动建表并写入演示数据；云端 SQLite 是临时的，重启/重新部署会复位，适合演示
+- **真实闲鱼监听/自动发送不在云端运行**，仍依赖本机 Windows + Edge
+
 CLI 评测：
 
 ```powershell
@@ -147,12 +156,13 @@ process_batch(demo_batch())
 ```
 xianyu-agent/
 ├─ app.py                      ← 工作台 / 网页监听 / 数据看板
-├─ docs/PRD.md  docs/M5_REPORT.md  docs/WEB_WATCH.md
+├─ docs/PRD.md  docs/M5_REPORT.md  docs/WEB_WATCH.md  docs/DEPLOY_STREAMLIT.md
 ├─ data/  xianyu.db  images/demo.png  eval_m1/m2/m3 csv + results
 ├─ tools/ edge_dump.ps1  edge_lib.ps1  web_watch.ps1  start_web_watch.cmd
 ├─ src/
 │  ├─ config.py  llm.py  db.py  seed.py
 │  ├─ auth.py
+│  ├─ bootstrap.py
 │  ├─ knowledge.py  qa.py  eval_m1.py
 │  ├─ aggregate.py  intent.py  context.py  reply.py  review.py  pipeline.py  eval_m2.py
 │  ├─ vision.py  risk.py  eval_m3.py
@@ -173,5 +183,6 @@ xianyu-agent/
 - **咨询转化率**：没有真实成交数据，未计算
 - FAQ 检索是字符 bigram，不是 embedding
 - **登录**：当前为单管理员本地登录（密码哈希存 `data/auth.json`），不是多用户权限系统；公网部署还需 HTTPS / SSO / 访问控制
+- **Streamlit Cloud 演示数据是临时的**：云端 SQLite / 本地账号文件不持久；需要长期保存数据时改用云数据库（PostgreSQL/Supabase 等），或部署到带持久磁盘的服务器
 - 数据是模拟数据（5 商品 / 22 FAQ / 3 会话 / 1 订单），未接真实闲鱼账号
 - 本地 Streamlit，还没有公网部署

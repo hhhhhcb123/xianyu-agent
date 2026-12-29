@@ -7,16 +7,41 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 
 import pandas as pd
 import streamlit as st
 
+# Streamlit Community Cloud 的 Secrets 一般通过 st.secrets 读取；
+# 在导入 src.config 之前写入环境变量，让本地 .env 与云端 Secrets 使用同一套配置读取逻辑。
+try:
+    _secrets = st.secrets
+except Exception:
+    _secrets = None
+if _secrets is not None:
+    for _key in (
+        "DEEPSEEK_API_KEY", "DEEPSEEK_BASE_URL", "DEEPSEEK_MODEL",
+        "VISION_API_KEY", "VISION_BASE_URL", "VISION_MODEL",
+        "APP_USERNAME", "APP_PASSWORD", "APP_PASSWORD_HASH",
+    ):
+        try:
+            if _key not in os.environ and _key in _secrets:
+                os.environ[_key] = str(_secrets[_key])
+        except Exception:
+            pass
+
 from src import auth, db, followup, metrics, web_state
+from src.bootstrap import ensure_database
 from src.seed import seed as reset_seed
 from src.service import handle_buyer_message
 
 st.set_page_config(page_title="闲鱼客服工作台 · Agent", page_icon="🐟", layout="wide")
+try:
+    ensure_database()
+except Exception as _exc:
+    st.error(f"数据库初始化失败：{_exc}")
+    st.stop()
 
 st.markdown(
     """

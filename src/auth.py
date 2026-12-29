@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""本地单账号登录：PBKDF2-SHA256 哈希保存密码，不存明文。
+"""单账号登录：本地用 PBKDF2-SHA256 哈希保存；云端可用环境变量 / Secrets 配置账号。
 
 首次打开 Streamlit 页面时，会在 data/auth.json 不存在的情况下显示「创建管理员账号」。
 如需重置密码：删除 data/auth.json，重新打开页面再设置即可。
+如果设置了 APP_USERNAME + APP_PASSWORD（或 APP_PASSWORD_HASH），则优先使用环境变量账号。
 """
 from __future__ import annotations
 
@@ -47,6 +48,15 @@ def _path(path: str | Path | None = None) -> Path:
     return Path(path) if path else AUTH_PATH
 
 
+def _env_credentials() -> dict:
+    username = (os.getenv("APP_USERNAME") or "").strip()
+    password_hash = (os.getenv("APP_PASSWORD_HASH") or "").strip()
+    password = os.getenv("APP_PASSWORD") or ""
+    if username and (password_hash or password):
+        return {"username": username, "password_hash": password_hash, "password": password}
+    return {}
+
+
 def _load(path: str | Path | None = None) -> dict:
     p = _path(path)
     if not p.exists():
@@ -65,17 +75,24 @@ def _load(path: str | Path | None = None) -> dict:
 
 
 def is_configured(path: str | Path | None = None) -> bool:
+    if _env_credentials():
+        return True
     a = _load(path)
     return bool(a.get("username") and a.get("password_hash"))
 
 
 def get_username(path: str | Path | None = None) -> str:
+    env = _env_credentials()
+    if env:
+        return str(env.get("username") or "")
     return str(_load(path).get("username") or "")
 
 
 def create_account(username: str, password: str, confirm: str | None = None,
                    path: str | Path | None = None) -> tuple[bool, str]:
     """首次创建管理员账号；已存在账号时拒绝覆盖。"""
+    if _env_credentials():
+        return False, "当前账号由环境变量/平台 Secrets 管理（APP_USERNAME / APP_PASSWORD），无需在页面创建。"
     username = (username or "").strip()
     if len(username) < 2 or len(username) > 32:
         return False, "用户名长度需为 2~32 个字符。"
@@ -104,6 +121,21 @@ def create_account(username: str, password: str, confirm: str | None = None,
 
 
 def verify(username: str, password: str, path: str | Path | None = None) -> bool:
+    env = _env_credentials()
+    if env:
+        try:
+            if not hmac.compare_digest(str(username or "").strip().encode("utf-8"),
+                                       str(env["username"]).encode("utf-8")):
+                return False
+        except Exception:
+            return False
+        if env.get("password_hash"):
+            return verify_password(password or "", str(env["password_hash"]))
+        try:
+            return hmac.compare_digest((password or "").encode("utf-8"),
+                                       str(env.get("password") or "").encode("utf-8"))
+        except Exception:
+            return False
     a = _load(path)
     if not a:
         return False
