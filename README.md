@@ -116,19 +116,21 @@ cd xianyu-agent
 
 ## 登录
 
-首次打开 `http://localhost:8501` 会先进入「创建管理员账号」页面，由你设置用户名和密码（至少 8 位）；之后每次打开先登录。
+首次打开 `http://localhost:8501` 会先进入登录页，可在「注册新账号」里创建第一个账号（用户名 2~32 位、密码至少 8 位）；之后可以继续注册更多账号，或直接用已有账号登录。
 
 - 密码用 PBKDF2-SHA256 加盐哈希保存在 `data/auth.json`，**不保存明文**；该文件已被 `.gitignore` 忽略，不会上传 GitHub 或打进源码包
 - 登录后侧栏显示当前用户，可点「🚪 退出登录」
-- 忘记密码 / 想换账号：删除 `data/auth.json`，刷新页面后重新设置（当前是单管理员账号）
-- 这是本地单账号登录门禁；如果要公网多人使用，还需要 HTTPS、反向代理限流或多账号 / SSO（如 Streamlit OIDC）
+- 当前支持多个本地账号，保存在同一个 `data/auth.json`；忘记密码 / 想清空所有本地账号：删除 `data/auth.json` 后刷新重新注册
+- 可以用环境变量 `APP_REGISTER_CODE` 设置注册邀请码；设置后注册必须填写，未设置则开放注册
+- 云端还可用 `APP_USERNAME` + `APP_PASSWORD`（或 `APP_PASSWORD_HASH`）配置一个始终可用的管理员账号，与本地注册账号共存
+- 这是单机/演示用的账号门禁，所有账号权限相同；要公网正式多人使用，还需要 HTTPS、限流、权限分级或接 SSO
 
 ## 在线演示部署（Streamlit Community Cloud）
 
 详细步骤见 [docs/DEPLOY_STREAMLIT.md](docs/DEPLOY_STREAMLIT.md)。要点：
 
 - 仓库：`hhhhhcb123/xianyu-agent`，Branch `main`，Main file `app.py`
-- 在 Streamlit Cloud 的 Secrets 里配置 `DEEPSEEK_API_KEY`，以及登录账号 `APP_USERNAME` + `APP_PASSWORD`
+- 在 Streamlit Cloud 的 Secrets 里配置 `DEEPSEEK_API_KEY`，以及登录账号 `APP_USERNAME` + `APP_PASSWORD`；建议同时配置 `APP_REGISTER_CODE` 作为注册邀请码
 - 首次启动会自动建表并写入演示数据；云端 SQLite 是临时的，重启/重新部署会复位，适合演示
 - **真实闲鱼监听/自动发送不在云端运行**，仍依赖本机 Windows + Edge
 
@@ -182,7 +184,7 @@ xianyu-agent/
 - **VLM 未真调**：`VISION_API_KEY` 未配置 → 图片相关转人工；图片理解评测用 `image_description` 模拟 VLM 输出
 - **咨询转化率**：没有真实成交数据，未计算
 - FAQ 检索是字符 bigram，不是 embedding
-- **登录**：当前为单管理员本地登录（密码哈希存 `data/auth.json`），不是多用户权限系统；公网部署还需 HTTPS / SSO / 访问控制
+- **登录/注册**：支持本地多账号（密码哈希存 `data/auth.json`），但所有账号权限相同，不是多角色权限系统；云端注册账号不持久（重启/重新部署会丢失），持久账号需要接外部数据库
 - **Streamlit Cloud 演示数据是临时的**：云端 SQLite / 本地账号文件不持久；需要长期保存数据时改用云数据库（PostgreSQL/Supabase 等），或部署到带持久磁盘的服务器
 - 数据是模拟数据（5 商品 / 22 FAQ / 3 会话 / 1 订单），未接真实闲鱼账号
 - 本地 Streamlit，还没有公网部署

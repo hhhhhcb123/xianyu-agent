@@ -40,6 +40,7 @@ DEEPSEEK_MODEL = "deepseek-chat"
 
 APP_USERNAME = "admin"
 APP_PASSWORD = "换成一个强密码"
+APP_REGISTER_CODE = "设置一个邀请码（可选，建议设置）"
 ```
 
 可选（图片理解）：
@@ -52,6 +53,8 @@ VISION_MODEL = "qwen-vl-max"
 
 > `APP_USERNAME` + `APP_PASSWORD` 配置后，云端登录页直接用这组账号登录，不再需要首次创建账号。
 > 也支持 `APP_PASSWORD_HASH`（PBKDF2 哈希）代替 `APP_PASSWORD`，更安全但需要自行生成哈希。
+>
+> `APP_REGISTER_CODE` 可选：设置后，新用户在「注册新账号」里必须填写相同邀请码；不设置则任何人都可以注册。公开演示站建议设置，避免陌生人注册消耗 API 额度。
 
 ### 4. 点击 Deploy
 
@@ -65,6 +68,7 @@ VISION_MODEL = "qwen-vl-max"
 - **数据是临时的**：Streamlit Cloud 文件系统是临时的，SQLite 和演示数据在重启/重新部署后可能重置；这个免费方案适合演示，不适合放长期真实业务数据。要做持久化，需要改接 PostgreSQL/Supabase 等云数据库，并让 Windows 监听端也写同一个数据库
 - **API key 放在云端 Secrets**：不要提交 `.env`、`secrets.toml`、`data/auth.json` 到 GitHub；不要外传 key
 - **公开链接有成本风险**：建议设置强登录密码并关注 DeepSeek 用量；如不想公开，可以先用 Streamlit Cloud 的 Private app 或换外网访问本机方案
+- **注册账号在 Streamlit Cloud 上不持久**：注册用户保存在云端临时文件 `data/auth.json`，应用重启/重新部署后会丢失；Secrets 里的 `APP_USERNAME/APP_PASSWORD` 管理员账号不会丢。要长期保存注册用户需要接外部数据库（如 Supabase/PostgreSQL）
 - 不要上传 `data/xianyu.db`、`data/web_watch_state.json`、`.env`、`data/auth.json` 等本地文件
 
 ## 常见问题
@@ -74,6 +78,9 @@ VISION_MODEL = "qwen-vl-max"
 
 **登录后又变成首次设置？**
 没有在 Secrets 里配置 `APP_USERNAME`/`APP_PASSWORD`，云端磁盘被重置后会丢失本地 `auth.json`。在 Secrets 中配置账号即可。
+
+**新注册的账号重启后登录不了？**
+Streamlit Cloud 免费版文件系统是临时的，注册账号会随重启丢失；请使用 Secrets 里的管理员账号，或改为接外部数据库保存用户。
 
 **AI 不回复 / 报 key 错误？**
 检查 Secrets 的 `DEEPSEEK_API_KEY` 是否正确、账户是否有额度。

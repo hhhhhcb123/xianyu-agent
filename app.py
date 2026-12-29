@@ -23,7 +23,7 @@ if _secrets is not None:
     for _key in (
         "DEEPSEEK_API_KEY", "DEEPSEEK_BASE_URL", "DEEPSEEK_MODEL",
         "VISION_API_KEY", "VISION_BASE_URL", "VISION_MODEL",
-        "APP_USERNAME", "APP_PASSWORD", "APP_PASSWORD_HASH",
+        "APP_USERNAME", "APP_PASSWORD", "APP_PASSWORD_HASH", "APP_REGISTER_CODE",
     ):
         try:
             if _key not in os.environ and _key in _secrets:
@@ -79,7 +79,7 @@ header[data-testid="stHeader"] { background: transparent; }
 
 
 def _login_gate() -> None:
-    """未登录时只显示登录/首次设置页面；登录成功返回，否则停止执行脚本。"""
+    """未登录时显示登录/注册页；登录或注册成功返回，否则停止执行脚本。"""
     if st.session_state.get("auth_user"):
         return
 
@@ -87,48 +87,55 @@ def _login_gate() -> None:
     st.markdown('<div class="wb-sub">请先登录</div>', unsafe_allow_html=True)
 
     if not auth.is_configured():
-        st.info("首次使用：先设置一个管理员账号和密码。密码只在本机保存哈希值，不保存明文。")
-        with st.form("auth_setup_form"):
-            u = st.text_input("管理员用户名", key="setup_user", max_chars=32,
-                              placeholder="例如 admin")
-            p1 = st.text_input("设置密码（至少 8 位）", type="password", key="setup_pw1")
-            p2 = st.text_input("确认密码", type="password", key="setup_pw2")
-            submitted = st.form_submit_button("创建账号并进入", type="primary")
+        st.info("还没有账号：请到「注册新账号」创建第一个账号。密码只保存哈希值，不保存明文。")
+    else:
+        st.caption("请输入账号和密码；没有账号可以到「注册新账号」注册。")
+
+    tab_login, tab_register = st.tabs(["登录", "注册新账号"])
+
+    with tab_login:
+        with st.form("auth_login_form"):
+            u = st.text_input("用户名", key="login_user", max_chars=32)
+            p = st.text_input("密码", type="password", key="login_pass")
+            submitted = st.form_submit_button("登录", type="primary")
         if submitted:
-            ok, msg = auth.create_account(u, p1, p2)
+            now = time.time()
+            locked_until = float(st.session_state.get("auth_locked_until") or 0)
+            if now < locked_until:
+                st.error(f"尝试次数过多，请 {int(locked_until - now) + 1} 秒后再试。")
+            elif auth.verify(u, p):
+                st.session_state["auth_user"] = u.strip()
+                st.session_state["auth_failures"] = 0
+                st.session_state.pop("auth_locked_until", None)
+                st.rerun()
+            else:
+                fails = int(st.session_state.get("auth_failures") or 0) + 1
+                st.session_state["auth_failures"] = fails
+                if fails >= 5:
+                    st.session_state["auth_locked_until"] = now + 30
+                    st.session_state["auth_failures"] = 0
+                    st.error("连续输错 5 次，已锁定 30 秒。")
+                else:
+                    st.error("用户名或密码错误。")
+
+    with tab_register:
+        st.caption("注册后自动登录；密码至少 8 位。所有账号拥有同样的使用权限。")
+        need_code = auth.registration_code_required()
+        with st.form("auth_register_form"):
+            ru = st.text_input("用户名", key="reg_user", max_chars=32,
+                               placeholder="例如 zhangsan")
+            rp1 = st.text_input("密码（至少 8 位）", type="password", key="reg_pw1")
+            rp2 = st.text_input("确认密码", type="password", key="reg_pw2")
+            rc = st.text_input("邀请码", key="reg_code", max_chars=64) if need_code else ""
+            rsubmitted = st.form_submit_button("注册并登录", type="primary")
+        if rsubmitted:
+            ok, msg = auth.register(ru, rp1, rp2, invite_code=(rc if need_code else None))
             if ok:
-                st.session_state["auth_user"] = auth.get_username()
+                st.session_state["auth_user"] = ru.strip()
                 st.session_state["auth_failures"] = 0
                 st.rerun()
             else:
                 st.error(msg)
-        st.stop()
-
-    st.caption("请输入管理员账号和密码。")
-    with st.form("auth_login_form"):
-        u = st.text_input("用户名", key="login_user", max_chars=32)
-        p = st.text_input("密码", type="password", key="login_pass")
-        submitted = st.form_submit_button("登录", type="primary")
-    if submitted:
-        now = time.time()
-        locked_until = float(st.session_state.get("auth_locked_until") or 0)
-        if now < locked_until:
-            st.error(f"尝试次数过多，请 {int(locked_until - now) + 1} 秒后再试。")
-            st.stop()
-        if auth.verify(u, p):
-            st.session_state["auth_user"] = auth.get_username()
-            st.session_state["auth_failures"] = 0
-            st.session_state.pop("auth_locked_until", None)
-            st.rerun()
-        else:
-            fails = int(st.session_state.get("auth_failures") or 0) + 1
-            st.session_state["auth_failures"] = fails
-            if fails >= 5:
-                st.session_state["auth_locked_until"] = now + 30
-                st.session_state["auth_failures"] = 0
-                st.error("连续输错 5 次，已锁定 30 秒。")
-            else:
-                st.error("用户名或密码错误。")
     st.stop()
 
 
