@@ -114,6 +114,15 @@ cd xianyu-agent
 # 侧栏：页面 = 工作台 / 网页监听 / 数据看板
 ```
 
+## 登录
+
+首次打开 `http://localhost:8501` 会先进入「创建管理员账号」页面，由你设置用户名和密码（至少 8 位）；之后每次打开先登录。
+
+- 密码用 PBKDF2-SHA256 加盐哈希保存在 `data/auth.json`，**不保存明文**；该文件已被 `.gitignore` 忽略，不会上传 GitHub 或打进源码包
+- 登录后侧栏显示当前用户，可点「🚪 退出登录」
+- 忘记密码 / 想换账号：删除 `data/auth.json`，刷新页面后重新设置（当前是单管理员账号）
+- 这是本地单账号登录门禁；如果要公网多人使用，还需要 HTTPS、反向代理限流或多账号 / SSO（如 Streamlit OIDC）
+
 CLI 评测：
 
 ```powershell
@@ -143,6 +152,7 @@ xianyu-agent/
 ├─ tools/ edge_dump.ps1  edge_lib.ps1  web_watch.ps1  start_web_watch.cmd
 ├─ src/
 │  ├─ config.py  llm.py  db.py  seed.py
+│  ├─ auth.py
 │  ├─ knowledge.py  qa.py  eval_m1.py
 │  ├─ aggregate.py  intent.py  context.py  reply.py  review.py  pipeline.py  eval_m2.py
 │  ├─ vision.py  risk.py  eval_m3.py
@@ -162,5 +172,6 @@ xianyu-agent/
 - **VLM 未真调**：`VISION_API_KEY` 未配置 → 图片相关转人工；图片理解评测用 `image_description` 模拟 VLM 输出
 - **咨询转化率**：没有真实成交数据，未计算
 - FAQ 检索是字符 bigram，不是 embedding
+- **登录**：当前为单管理员本地登录（密码哈希存 `data/auth.json`），不是多用户权限系统；公网部署还需 HTTPS / SSO / 访问控制
 - 数据是模拟数据（5 商品 / 22 FAQ / 3 会话 / 1 订单），未接真实闲鱼账号
 - 本地 Streamlit，还没有公网部署

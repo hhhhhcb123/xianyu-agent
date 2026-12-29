@@ -12,7 +12,7 @@ import time
 import pandas as pd
 import streamlit as st
 
-from src import db, followup, metrics, web_state
+from src import auth, db, followup, metrics, web_state
 from src.seed import seed as reset_seed
 from src.service import handle_buyer_message
 
@@ -52,6 +52,63 @@ header[data-testid="stHeader"] { background: transparent; }
     unsafe_allow_html=True,
 )
 
+
+def _login_gate() -> None:
+    """未登录时只显示登录/首次设置页面；登录成功返回，否则停止执行脚本。"""
+    if st.session_state.get("auth_user"):
+        return
+
+    st.markdown('<div class="wb-title">🐟 闲鱼客服工作台</div>', unsafe_allow_html=True)
+    st.markdown('<div class="wb-sub">请先登录</div>', unsafe_allow_html=True)
+
+    if not auth.is_configured():
+        st.info("首次使用：先设置一个管理员账号和密码。密码只在本机保存哈希值，不保存明文。")
+        with st.form("auth_setup_form"):
+            u = st.text_input("管理员用户名", key="setup_user", max_chars=32,
+                              placeholder="例如 admin")
+            p1 = st.text_input("设置密码（至少 8 位）", type="password", key="setup_pw1")
+            p2 = st.text_input("确认密码", type="password", key="setup_pw2")
+            submitted = st.form_submit_button("创建账号并进入", type="primary")
+        if submitted:
+            ok, msg = auth.create_account(u, p1, p2)
+            if ok:
+                st.session_state["auth_user"] = auth.get_username()
+                st.session_state["auth_failures"] = 0
+                st.rerun()
+            else:
+                st.error(msg)
+        st.stop()
+
+    st.caption("请输入管理员账号和密码。")
+    with st.form("auth_login_form"):
+        u = st.text_input("用户名", key="login_user", max_chars=32)
+        p = st.text_input("密码", type="password", key="login_pass")
+        submitted = st.form_submit_button("登录", type="primary")
+    if submitted:
+        now = time.time()
+        locked_until = float(st.session_state.get("auth_locked_until") or 0)
+        if now < locked_until:
+            st.error(f"尝试次数过多，请 {int(locked_until - now) + 1} 秒后再试。")
+            st.stop()
+        if auth.verify(u, p):
+            st.session_state["auth_user"] = auth.get_username()
+            st.session_state["auth_failures"] = 0
+            st.session_state.pop("auth_locked_until", None)
+            st.rerun()
+        else:
+            fails = int(st.session_state.get("auth_failures") or 0) + 1
+            st.session_state["auth_failures"] = fails
+            if fails >= 5:
+                st.session_state["auth_locked_until"] = now + 30
+                st.session_state["auth_failures"] = 0
+                st.error("连续输错 5 次，已锁定 30 秒。")
+            else:
+                st.error("用户名或密码错误。")
+    st.stop()
+
+
+_login_gate()
+
 st.markdown('<div class="wb-title">🐟 闲鱼客服工作台</div>', unsafe_allow_html=True)
 st.markdown('<div class="wb-sub">意图 / 上下文 / 图片理解 / 审核 / 人工接管 / 网页监听 / 看板</div>',
             unsafe_allow_html=True)
@@ -60,6 +117,15 @@ page = st.sidebar.radio("页面", ["工作台", "网页监听", "数据看板"],
 
 if st.sidebar.button("♻️ 重置演示数据"):
     reset_seed(force=True)
+    st.session_state["results"] = {}
+    st.rerun()
+
+st.sidebar.markdown("---")
+st.sidebar.caption(f"👤 已登录：{st.session_state.get('auth_user') or ''}")
+if st.sidebar.button("🚪 退出登录"):
+    st.session_state.pop("auth_user", None)
+    st.session_state.pop("auth_failures", None)
+    st.session_state.pop("auth_locked_until", None)
     st.session_state["results"] = {}
     st.rerun()
 

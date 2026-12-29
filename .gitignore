@@ -3,6 +3,8 @@
 __pycache__/
 *.pyc
 data/xianyu.db
+data/auth.json
+data/auth.json.tmp
 .tmp_dl/
 .tmp_pw/
 .tmp_web/
